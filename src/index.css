@@ -1,0 +1,133 @@
+@import 'tailwindcss' source('.');
+
+:host {
+  --font-sans:
+    'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --accent: #4d6bfe;
+  --accent-hover: #3d5bf0;
+  --accent-soft: #eef1ff;
+  --accent-ink: #3450d6;
+  --ink: #1f2329;
+  --ink-2: #525866;
+  --ink-3: #8c93a0;
+  --ink-4: #b8bec9;
+  --line: #eceef2;
+  --wash: #f7f8fa;
+  --side: #e9eaef;
+  --red: #e0484d;
+  --red-soft: #fff1f1;
+  --amber: #e8a33d;
+  --amber-ink: #a2650a;
+  --green: #23925f;
+  --green-soft: #ebf7f1;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  :host {
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    color: var(--ink);
+    background: #fff;
+  }
+  ::selection {
+    background: #d6defe;
+  }
+
+  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes slide {
+  from {
+    transform: translateX(16px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+.pop {
+  animation: pop 0.14s ease-out;
+}
+.rise {
+  animation: rise 0.28s ease-out both;
+}
+.slide {
+  animation: slide 0.2s ease-out;
+}
+.skeleton {
+  background: linear-gradient(90deg, #f1f2f5 0%, #f8f9fb 50%, #f1f2f5 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: 6px;
+}
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #dcdfe4 transparent;
+}
+
+/* Chromium does not register @property inside a shadow tree. */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    --tw-border-style: solid;
+    --tw-divide-y-reverse: 0;
+    --tw-space-y-reverse: 0;
+    --tw-inset-shadow: 0 0 #0000;
+    --tw-inset-ring-shadow: 0 0 #0000;
+    --tw-ring-offset-shadow: 0 0 #0000;
+    --tw-ring-shadow: 0 0 #0000;
+    --tw-shadow: 0 0 #0000;
+    --tw-translate-x: 0;
+    --tw-translate-y: 0;
+    --tw-translate-z: 0;
+  }
+}

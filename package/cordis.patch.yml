@@ -1,0 +1,4 @@
+- insert:
+    - id: dsh-email-copilot
+      name: dsh-email-copilot
+      config: {}

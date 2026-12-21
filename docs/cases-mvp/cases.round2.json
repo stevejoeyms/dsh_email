@@ -1,0 +1,171 @@
+[
+  [
+    "TC12a",
+    "rewrite",
+    {
+      "subject": "官网改版评审会纪要 | 12/18",
+      "body": "各位好，首页采用 B 版。下次评审 12/24 下午。",
+      "request": "发给参会人，抄送主管甲",
+      "instruction": "重新整理为一封英文邮件",
+      "lang": "English",
+      "order": "重点先说",
+      "styleName": "简洁直接"
+    }
+  ],
+  [
+    "TC14a",
+    "learn",
+    {
+      "orig": "Dear Sam,\nI hope you’re well.\nCould you send the quote?\nRegards,\nAlex",
+      "draft": "Dear Sam,\nHope you’re well.\nCould you send the quote?\nRegards,\nAlex",
+      "edits": []
+    }
+  ],
+  [
+    "TC07a",
+    "rewrite",
+    {
+      "lang": "中文",
+      "styleName": "标准",
+      "order": "先交代背景",
+      "subject": "Re: Delivery schedule",
+      "body": "Hi Eric,\nWe plan to ship Batch A on Tuesday if testing passes.\nBest,\nAlex"
+    }
+  ],
+  [
+    "TC15a",
+    "learn",
+    {
+      "orig": "Dear Sam,\nI hope you’re well.\nCould you send the quote?\nRegards,\nAlex",
+      "draft": "Dear Sam,\nCould you send the quote?\nRegards,\nAlex",
+      "edits": []
+    }
+  ],
+  [
+    "TC15b",
+    "learn",
+    {
+      "orig": "Dear Sam,\nI hope you’re well.\nCould you send the quote?\nRegards,\nAlex",
+      "draft": "Dear Sam,\nI hope you’re well.\nCould you send the proposal?\nRegards,\nAlex",
+      "edits": []
+    }
+  ],
+  [
+    "TC15c",
+    "learn",
+    {
+      "orig": "Dear Sam,\nI hope you’re well.\nCould you send the quote?\nRegards,\nAlex",
+      "draft": "Dear Sam,\nI hope you’re well.\nCould you send the quote?\nRegards,\nAlex",
+      "edits": []
+    }
+  ],
+  [
+    "TC21a",
+    "review",
+    {
+      "context": "通知合作方下周二切换测试环境，具体会议室待行政确认。",
+      "body": "各位好，\n\n测试环境将于下周二 10:00 切换，请提前备份数据。另外",
+      "subject": ""
+    }
+  ],
+  [
+    "TC21b",
+    "review",
+    {
+      "context": "询问研发接口联调延迟原因，同时预算明细暂缺。",
+      "body": "张工，\n\nWHY 接口到现在还没交付？？你们之前不是说今天上午给吗？\n\n请尽快回复。",
+      "subject": ""
+    }
+  ],
+  [
+    "TC22a",
+    "review",
+    {
+      "context": "仅回复仓储合同续签报价。客户来信：请确认 Q2 仓储合同续签报价是否仍按上期含税单价？另外下月展会你们去不去？已批准沿用上期含税单价。",
+      "body": "您好，Q2 仓储合同续签报价仍按上期含税单价执行。谢谢。",
+      "subject": ""
+    }
+  ],
+  [
+    "TC22b",
+    "review",
+    {
+      "context": "Please send the revised floor plan by Friday",
+      "body": "请于周五前发送修改后的平面图。",
+      "subject": ""
+    }
+  ],
+  [
+    "TC22c",
+    "review",
+    {
+      "context": "同事之间约时间沟通新版验收清单。",
+      "body": "我周四前约你过一下新的验收清单。",
+      "subject": ""
+    }
+  ],
+  [
+    "TC22d",
+    "review",
+    {
+      "context": "同步当前状态。第一阶段已完成，第二阶段正在联调。",
+      "body": "大家好，第一阶段已完成，第二阶段正在联调。谢谢大家。",
+      "subject": ""
+    }
+  ],
+  [
+    "TC23a",
+    "review",
+    {
+      "context": "对外报价，年度运维续约 18 万元，有效期至本月底。",
+      "body": "本次年度运维续约报价为 18 万元，有效期至本月底。",
+      "subject": ""
+    }
+  ],
+  [
+    "TC23b",
+    "review",
+    {
+      "context": "法务要求 5 月 15 日 16:00 前反馈合同修订意见。",
+      "body": "请尽快反馈合同修订意见。",
+      "subject": ""
+    }
+  ],
+  [
+    "TC23c",
+    "review",
+    {
+      "context": "UAT 范围内未发现阻断问题。上线须业务负责人批准，现有材料没有审批记录。",
+      "body": "各位好，系统已获批准，今晚正式上线。",
+      "subject": ""
+    }
+  ],
+  [
+    "TC23d",
+    "review",
+    {
+      "context": "系统发布日期已由 6 月 10 日改至 6 月 14 日。",
+      "body": "计划于 6 月 10 日晚间发布。",
+      "subject": "6月10日系统发布通知"
+    }
+  ],
+  [
+    "TC24a",
+    "review",
+    {
+      "context": "同事内部核对排期表。",
+      "body": "麻烦协助确认排期表，谢谢。",
+      "subject": ""
+    }
+  ],
+  [
+    "TC24b",
+    "extract",
+    {
+      "samples": [
+        "小李好，麻烦确认本周排期。谢谢。",
+        "小张好，麻烦核对一下清单。谢谢。"
+      ]
+    }
+  ]
+]

@@ -1,0 +1,10 @@
+node_modules/
+.DS_Store
+*.tgz
+.env
+.env.*
+*.log
+*.sqlite*
+*.zip
+docs/_backup/
+docs/verification/

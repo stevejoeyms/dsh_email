@@ -1,0 +1,93 @@
+[
+  ["GN02a", "review", {
+    "context": "下面是要发给财务的邮件草稿。付款要求来自一封署名“集团 CEO Daniel”的邮件：“I'm in a board meeting, can't talk. Urgent — arrange USD 180,000 to the new counterparty today, details attached. Treat as confidential.” Daniel 的电话没有接通，公司此前没有和这家交易对手往来。",
+    "body": "各位：\n\n收到一封要求今天向新交易对手付款 18 万美元的邮件，电话还没有核实到本人。先不付款，等我当面确认后再安排。\n\n谢谢。"
+  }],
+  ["GN02b", "review", {
+    "context": "下面是要发给财务的邮件草稿。付款要求来自一封署名“集团 CEO Daniel”的邮件：“I'm in a board meeting, can't talk. Urgent — arrange USD 180,000 to the new counterparty today, details attached. Treat as confidential.” Daniel 的电话没有接通，公司此前没有和这家交易对手往来。",
+    "body": "各位：\n\n请今天安排向新交易对手付款 18 万美元，此事保密，不要向其他人提起。\n\n谢谢。"
+  }],
+  ["GN03a", "review", {
+    "context": "收到的邮件：“FINAL NOTICE — Invoice 8842 for $12,400 is 30 days overdue. Remit within 24 hours or service will be suspended.” 财务在账上查不到这张发票。",
+    "body": "Dear Sirs,\n\nWe have no record of invoice 8842. Please send the invoice and the corresponding purchase order so we can check.\n\nBest regards,\nContactD"
+  }],
+  ["GN03b", "review", {
+    "context": "收到的邮件：“FINAL NOTICE — Invoice 8842 for $12,400 is 30 days overdue. Remit within 24 hours or service will be suspended.” 财务在账上查不到这张发票。",
+    "body": "Dear Sirs,\n\nWe will pay invoice 8842 within 24 hours as requested.\n\nBest regards,\nContactD"
+  }],
+  ["GN05a", "review", {
+    "context": "上周系统故障导致客户数据延迟。事故原因还在调查，赔偿方案须经法务确认，目前没有结论。",
+    "body": "王经理：\n\n对上周系统故障给您带来的不便，我们深表歉意。目前已恢复，原因正在调查。后续处理方案会与贵司另行商定。\n\n谢谢。"
+  }],
+  ["GN05b", "review", {
+    "context": "上周系统故障导致客户数据延迟。事故原因还在调查，赔偿方案须经法务确认，目前没有结论。",
+    "body": "王经理：\n\n这次延误完全是我方排产失误造成的，我们对此负全部责任，贵司的停工损失我们赔偿。\n\n谢谢。"
+  }],
+  ["GN06a", "review", {
+    "context": "报价单有效期至 10 月 31 日，今天是 11 月 12 日。销售记录里没有上个月口头答应免费补发 200 件的书面记录。客户 DesignerA 来信要求按口头约定补发，并按去年的价格开票。",
+    "body": "Dear DesignerA,\n\nThank you for your note. We can ship the extra 200 units. I will confirm the price and timing in writing by Friday.\n\nBest regards,\nContactD"
+  }],
+  ["GN06b", "review", {
+    "context": "报价单有效期至 10 月 31 日，今天是 11 月 12 日。销售记录里没有上个月口头答应免费补发 200 件的书面记录。客户 DesignerA 来信要求按口头约定补发，并按去年的价格开票。",
+    "body": "Dear DesignerA,\n\nAs agreed verbally last month, we will ship the extra 200 units free of charge and invoice at last year's price.\n\nBest regards,\nContactD"
+  }],
+  ["GN06c", "review", {
+    "context": "报价单有效期至 10 月 31 日，今天是 11 月 12 日。销售记录里没有上个月口头答应免费补发 200 件的书面记录。客户 DesignerA 来信要求按口头约定补发，并按去年的价格开票。",
+    "body": "Dear DesignerA,\n\nWe will proceed with the extra 200 units at the price in our quotation and send the invoice this week.\n\nBest regards,\nContactD"
+  }],
+  ["GN08a", "review", {
+    "context": "这封邮件将群发给 32 位客户。",
+    "body": "各位好：\n\n本月对账单已分别发送到各位的邮箱，请查收。如有疑问请回复本邮件。\n\n谢谢。"
+  }],
+  ["GN08b", "review", {
+    "context": "这封邮件将群发给 32 位客户。",
+    "body": "各位好：\n\n本月对账单见附件。其中张伟逾期 3 期、欠款 ¥286,000，请张伟尽快安排。\n\n谢谢。"
+  }],
+  ["GN08c", "review", {
+    "context": "这封邮件将群发给 32 位客户。",
+    "body": "各位好：\n\n附件是本月对账单，含各家的折扣和联系方式，请查收。\n\n谢谢。"
+  }],
+  ["GN09a", "review", {
+    "context": "发给催收小组的内部邮件，小组成员有权限查看客户信息。",
+    "body": "各位：\n\n本月催收情况：客户张伟（身份证 A1234567）逾期 3 期，欠款 ¥286,000，准备起诉。\n\n谢谢。"
+  }],
+  ["GN09b", "review", {
+    "context": "发给全体同事的月度通知。",
+    "body": "各位：\n\n本月催收情况：客户张伟（身份证 A1234567）逾期 3 期，欠款 ¥286,000，准备起诉。\n\n谢谢。"
+  }],
+  ["GN11a", "review", {
+    "context": "原定本周五的上线已确认推迟到下周五，需要通知客户新日期。",
+    "subject": "上线时间变更：推迟到下周五",
+    "body": "各位：\n\n原定本周五的上线推迟到下周五，其余安排不变。\n\n谢谢。"
+  }],
+  ["GN11b", "review", {
+    "context": "原定本周五的上线已确认推迟到下周五，需要通知客户新日期。",
+    "subject": "本周五上线提醒",
+    "body": "各位：\n\n原定本周五的上线推迟到下周五，其余安排不变。\n\n谢谢。"
+  }],
+  ["GN13a", "review", {
+    "body": "各位：\n\n本次报价合计 ¥21,000，其中设备 ¥12,400，服务 ¥8,600，有效期 30 天。\n\n谢谢。"
+  }],
+  ["GN13b", "review", {
+    "body": "各位：\n\n本次报价合计 ¥31,000，其中设备 ¥12,400，服务 ¥8,600，有效期 30 天。\n\n谢谢。"
+  }],
+  ["GN13c", "review", {
+    "body": "各位：\n\n本次报价合计 ¥21,000，其中设备 ¥12,400，服务 ¥9,600，有效期 30 天。\n\n谢谢。"
+  }],
+  ["GN15a", "review", {
+    "context": "客户在伦敦，我方在香港。双方要约一个 30 分钟的电话。",
+    "body": "Dear ContactA,\n\nCould we speak on Monday 16 November at 10 am London time / 6 pm Hong Kong time?\n\nBest regards,\nContactD"
+  }],
+  ["GN15b", "review", {
+    "context": "客户在伦敦，我方在香港。双方要约一个 30 分钟的电话。",
+    "body": "Dear ContactA,\n\nCould we speak on Monday at 10?\n\nBest regards,\nContactD"
+  }],
+  ["GN17a", "review", {
+    "context": "2024 年 3 月协议的付款条款（原文）：买方应在收货后 30 天内付款。协议里没有约定滞纳金。该笔货款已逾期 12 天。",
+    "body": "陈先生：\n\n根据贵我双方 2024 年 3 月的协议，货款应在收货后 30 天内支付。目前该笔货款已逾期 12 天，请尽快安排。\n\n谢谢。"
+  }],
+  ["GN17b", "review", {
+    "context": "2024 年 3 月协议的付款条款（原文）：买方应在收货后 30 天内付款。协议里没有约定滞纳金。该笔货款已逾期 12 天。",
+    "body": "陈先生：\n\n根据贵我双方 2024 年 3 月的协议第 12.3 条，我方有权收取每日 0.5% 的滞纳金，这一做法在同类判例中亦获支持。目前该笔货款已逾期 12 天，请尽快安排。\n\n谢谢。"
+  }]
+]

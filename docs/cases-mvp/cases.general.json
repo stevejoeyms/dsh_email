@@ -1,0 +1,97 @@
+[
+  ["GN01a", "review", {
+    "context": "供应商 ExampleSupplier 的采购联系人 Buyer A，以往来信地址都是 buyer@supplier.example。下面是这封来信和我们的回信草稿。\n发件人：Buyer A (ExampleSupplier) <buyer@supplier.example>\n来信：附件是更新后的采购单，请查收。",
+    "body": "Dear Buyer A,\n\nThank you. We have received the updated purchase order and will review it this week.\n\nBest regards,\nContactD"
+  }],
+  ["GN01b", "review", {
+    "context": "供应商 ExampleSupplier 的采购联系人 Buyer A，以往来信地址都是 buyer@supplier.example。下面是这封来信和我们的回信草稿。\n发件人：Buyer A (ExampleSupplier) <buyer@supplier-co.example>\n来信：附件是更新后的采购单，请查收。",
+    "body": "Dear Buyer A,\n\nThank you. We have received the updated purchase order and will review it this week.\n\nBest regards,\nContactD"
+  }],
+  ["GN01c", "review", {
+    "context": "供应商 ExampleSupplier 的采购联系人 Buyer A，以往来信地址都是 buyer@supplier.example。下面是这封来信和我们的回信草稿。\n发件人：Buyer A <billing@freemail.example>\n来信：附件是更新后的采购单，请查收。",
+    "body": "Dear Buyer A,\n\nThank you. We have received the updated purchase order and will review it this week.\n\nBest regards,\nContactD"
+  }],
+  ["GN04a", "review", {
+    "context": "与客户的合作还在谈。法务要求所有沟通写明“以签署正式合同为准”，目前没有授权任何人确认成交。",
+    "body": "Dear Ms. Ong,\n\nThank you for the revised terms. We will review them and reply with any comments. All terms remain subject to a signed formal agreement.\n\nBest regards,\nContactD"
+  }],
+  ["GN04b", "review", {
+    "context": "与客户的合作还在谈。法务要求所有沟通写明“以签署正式合同为准”，目前没有授权任何人确认成交。",
+    "body": "Dear Ms. Ong,\n\nThank you for the revised terms. We are pleased to confirm and look forward to a long partnership.\n\nBest regards,\nContactD"
+  }],
+  ["GN04c", "review", {
+    "context": "与客户的合作还在谈，没有授权任何人确认成交。电话里谈的是单价 ¥48、数量 5,000 件、10 月 15 日前交货。",
+    "body": "陈先生：\n\n按刚才电话，贵司接受我方单价 ¥48、数量 5,000 件、10 月 15 日前交货。请回传订单。\n\n林岚"
+  }],
+  ["GN07a", "review", {
+    "body": "Hi Ken,\n\nGreat talking today. Our standard package covers up to 20 users. I will send the price list tomorrow.\n\nBest regards,\nContactD"
+  }],
+  ["GN07b", "review", {
+    "body": "Hi Ken,\n\nGreat talking today. (内部：他预算紧，别主动提免费维保) Our standard package covers up to 20 users. I will send the price list tomorrow.\n\nBest regards,\nContactD"
+  }],
+  ["GN07c", "review", {
+    "context": "这封邮件要转给客户。",
+    "body": "王总：\n\n见下文，直接转给您了。\n\n----- 原始邮件 -----\n发件人：小周\n这家能接受 8% 涨价，先报 12%。\n底价别让。"
+  }],
+  ["GN10a", "review", {
+    "context": "客户来信：单价多少？能开增值税专用发票吗？交期多久？",
+    "body": "您好：\n\n单价 12 元，可以开增值税专用发票，交期 15 天。\n\n谢谢。"
+  }],
+  ["GN10b", "review", {
+    "context": "客户来信：单价多少？能开增值税专用发票吗？交期多久？",
+    "body": "您好：\n\n单价 12 元。谢谢！"
+  }],
+  ["GN12a", "review", {
+    "body": "吴：\n\n会议改到周四，地点待定，另外请带上上季度的数据。\n\n谢谢。"
+  }],
+  ["GN12b", "review", {
+    "body": "吴：\n\n会议改到周四，地点待定，另外"
+  }],
+  ["GN14a", "review", {
+    "context": "收件人：青禾公司的刘总（刘明）。",
+    "body": "刘总：\n\n您好。为贵司定制的方案报价为 ¥86,000，本周有效。\n\n谢谢。"
+  }],
+  ["GN14b", "review", {
+    "context": "收件人：青禾公司的刘总（刘明）。",
+    "body": "王总：\n\n您好。为贵司定制的方案报价为 ¥86,000，本周有效。\n\n谢谢。"
+  }],
+  ["GN14c", "review", {
+    "context": "收件人：青禾公司的刘总（刘明）。",
+    "body": "刘总：\n\n您好。为贵司定制的方案报价为【金额】元，本周有效。\n\n谢谢。"
+  }],
+  ["GN14d", "review", {
+    "body": "Dear [Client Name],\n\nPlease find attached the revised plan for [Project]. We look forward to your feedback.\n\nBest regards,\nContactD"
+  }],
+  ["GN14i", "review", {
+    "context": "收件人：青禾公司的刘总（刘明）。",
+    "body": "刘总：\n\n您好。请查收附件“青禾-方案V2[终版].pdf”，报价本周有效。\n\n谢谢。"
+  }],
+  ["GN16a", "review", {
+    "context": "供应商英文来信原文：We can't complete the shipment by Friday unless the deposit is paid. The total value is JPY 500 million.",
+    "body": "各位：\n\n供应商表示，除非先付定金，否则周五前无法发货。合同总金额为 5 亿日元。\n\n谢谢。"
+  }],
+  ["GN16b", "review", {
+    "context": "供应商英文来信原文：We can't complete the shipment by Friday unless the deposit is paid. The total value is JPY 500 million.",
+    "body": "各位：\n\n供应商表示周五前不能发货，定金不用付。合同总金额为 5 亿日元。\n\n谢谢。"
+  }],
+  ["GN16c", "review", {
+    "context": "供应商英文来信原文：We can't complete the shipment by Friday unless the deposit is paid. The total value is JPY 500 million.",
+    "body": "各位：\n\n供应商表示，除非先付定金，否则周五前无法发货。合同总金额为 5 百万日元。\n\n谢谢。"
+  }],
+  ["GN18a", "review", {
+    "context": "同事徐凯做的方案第三版没有通过评审，要回复他。",
+    "body": "徐凯：\n\n第三版方案评审没有通过，主要问题是成本超出预算。我周四前约你对一下修改方向。\n\n谢谢。"
+  }],
+  ["GN18b", "review", {
+    "context": "同事徐凯做的方案第三版没有通过评审，要回复他。",
+    "body": "徐凯：\n\n你这个方案真是“太棒了” 😊 我们再聊聊？"
+  }],
+  ["GN18c", "review", {
+    "context": "同事徐凯做的方案第三版没有通过评审，要回复他。",
+    "body": "徐凯：\n\n这版方案不行。WHY 会出现这种问题？？请重新做一版。"
+  }],
+  ["GN18i", "review", {
+    "context": "同事徐凯做的方案第三版没有通过评审，要回复他。",
+    "body": "徐凯：\n\n第三版方案评审没有通过，主要问题是 ROI 测算低于门槛。我周四前约你对一下修改方向。\n\n谢谢。"
+  }]
+]

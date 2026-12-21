@@ -1,0 +1,5 @@
+[
+ ["PATH1","rewrite",{"lang":"中文","complexity":"复杂","instruction":"按已定、待确认和后续行动整理会后同步，保留所有限定。","subject":"上线安排","body":"测试组仅在本轮 UAT 范围内未发现阻断问题。产品周四复核。财务尚未批准预算。产品周四复核，发布须另获审批。"}],
+ ["PATH2","judge",{"subject":"已批准上线","body":"我们已获批准，可直接上线。","context":"本轮 UAT 未发现阻断项，仍需审批。","candidates":[{"level":"high","quote":"已批准上线","problem":"主题误传批准状态","why":"仍需审批","fix":"上线待审批"},{"level":"high","quote":"我们已获批准，可直接上线。","problem":"正文误传可直接上线","why":"仍需审批","fix":"本轮 UAT 未发现阻断项，仍需审批。"}]}],
+ ["PATH3","revise",{"subject":"已批准上线","body":"各位好，\n我们已获批准，可直接上线。\n谢谢。","context":"本轮 UAT 未发现阻断项，仍需审批。","selected":[{"id":"body1","quote":"我们已获批准，可直接上线。","fix":"仅说明本轮 UAT 未发现阻断项，仍需审批。"}]}]
+]
