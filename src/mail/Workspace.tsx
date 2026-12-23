@@ -267,10 +267,17 @@ export default function Workspace({ task }: { task: Task }) {
                 </Btn>
               </div>
             )}
-            {ready && task.reason && (
+            {ready && (task.reason || task.gen?.exampleIds) && (
               <details className="text-xs text-[var(--ink-3)]">
                 <summary>措辞说明</summary>
                 {task.reason}
+                {task.gen && task.gen.exampleIds && (
+                  <div className="mt-1">
+                    {task.gen.exampleIds.length
+                      ? `本次引用风格示例 ${task.gen.exampleIds.length} 个`
+                      : '未引用风格示例'}
+                  </div>
+                )}
               </details>
             )}
             {ready &&
@@ -304,7 +311,11 @@ export default function Workspace({ task }: { task: Task }) {
               </div>
             )}
 
-            {task.phase === 'clarify' && task.clarify && (
+            {task.align && !task.versions.length && (
+              <AlignPanel key={task.align.turns.length} task={task} />
+            )}
+
+            {task.phase === 'clarify' && task.clarify && !task.align && (
               <div className="rise mt-2">
                 <div className="text-[11px] font-medium text-[var(--ink-3)]">补充关键信息</div>
                 <div className="mt-5 space-y-6">
@@ -820,6 +831,200 @@ function VersionMenu({
           ))}
         </div>
       )}
+    </div>
+  )
+}
+
+function AlignPanel({ task }: { task: Task }) {
+  const { sendAlign, sendAlignMessage, generateFromAlign } = useEngine()
+  const align = task.align
+  const [selections, setSelections] = useState<Record<number, string>>({})
+  const [freeText, setFreeText] = useState('')
+  if (!align) return null
+  const busy = !!task.runId
+  const lastIndex = align.turns.length - 1
+  const lastTurn = align.turns[lastIndex]
+  const lastQuestions = lastTurn?.role === 'assistant' ? lastTurn.questions : undefined
+  const canSend = !busy && (!!freeText.trim() || Object.keys(selections).length > 0)
+  const textFromSelections = () => {
+    const lines = Object.entries(selections)
+      .sort(([a], [b]) => Number(a) - Number(b))
+      .map(([i, label]) => `${Number(i) + 1}：${label}`)
+    if (freeText.trim()) lines.push(freeText.trim())
+    return lines.join('\n')
+  }
+  const textWithDefaults = () => {
+    const lines = Object.entries(selections)
+      .sort(([a], [b]) => Number(a) - Number(b))
+      .map(([i, label]) => `${Number(i) + 1}：${label}`)
+    lines.push('其余按默认')
+    if (freeText.trim()) lines.push(freeText.trim())
+    return lines.join('\n')
+  }
+  const submit = (text: string) => {
+    const v = text.trim()
+    if (!v || busy) return
+    setSelections({})
+    setFreeText('')
+    sendAlignMessage(task.id, v)
+  }
+  const brief = align.brief
+  return (
+    <div className="rise mt-2">
+      <div className="space-y-4">
+        {align.turns.map((turn, index) => {
+          const isLast = index === lastIndex
+          if (turn.role === 'user')
+            return (
+              <div key={index} className="flex justify-end">
+                <div className="max-w-[80%] whitespace-pre-wrap rounded-xl bg-[var(--wash)] px-3.5 py-2.5 text-[13px] leading-6">
+                  {turn.text}
+                </div>
+              </div>
+            )
+          return (
+            <div key={index}>
+              {turn.text && (
+                <div className="whitespace-pre-wrap text-[14px] leading-[1.75]">{turn.text}</div>
+              )}
+              {turn.questions?.map((q, qi) => (
+                <div key={qi} className="mt-3 rounded-xl border border-[var(--line)] bg-white p-3.5">
+                  <div className="text-[13px] font-medium leading-6">{q.q}</div>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {q.options.map((o, oi) => {
+                      const interactive = isLast && !busy
+                      const active = isLast && selections[qi] === o.label
+                      return (
+                        <button
+                          key={`${o.label}-${oi}`}
+                          type="button"
+                          disabled={!interactive}
+                          aria-pressed={active}
+                          onClick={() => setSelections((s) => ({ ...s, [qi]: o.label }))}
+                          className={cx(
+                            'min-h-7 rounded-lg border px-2.5 text-[12px] transition-colors disabled:cursor-default',
+                            active
+                              ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
+                              : 'border-[var(--line)] hover:border-[#cfd5e0] hover:bg-[var(--wash)]',
+                          )}
+                        >
+                          {o.label}
+                          {o.isDefault && (
+                            <span className="ml-1.5 rounded bg-[var(--wash)] px-1 text-[11px] text-[var(--ink-3)]">
+                              默认
+                            </span>
+                          )}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )
+        })}
+      </div>
+
+      {brief && (align.state === 'ready' || align.state === 'generating') && (
+        <div className="mt-5 rounded-xl border border-[var(--line)] bg-white p-4">
+          <div className="text-[14px] font-medium">我对这封邮件的理解</div>
+          <div className="mt-3 space-y-2 text-[13px] leading-6">
+            <div>
+              <span className="text-[var(--ink-3)]">目的：</span>
+              {brief.purpose}
+            </div>
+            <div>
+              <span className="text-[var(--ink-3)]">对方需要做的：</span>
+              {brief.audienceAction}
+            </div>
+            <div>
+              <span className="text-[var(--ink-3)]">写法思路：</span>
+              {brief.approach}
+            </div>
+            {!!brief.facts.length && (
+              <div>
+                <div className="text-[var(--ink-3)]">已确认事实</div>
+                <ul className="mt-1 space-y-1">
+                  {brief.facts.map((fact, i) => (
+                    <li key={i} className="flex gap-2">
+                      <span className="mt-[11px] size-1 shrink-0 rounded-full bg-[var(--ink-4)]" />
+                      {fact}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {!!brief.undecided.length && (
+              <div>
+                <div className="text-[var(--ink-3)]">尚未确定</div>
+                <ul className="mt-1 space-y-1">
+                  {brief.undecided.map((item, i) => (
+                    <li key={i} className="flex gap-2">
+                      <span className="mt-[11px] size-1 shrink-0 rounded-full bg-[var(--ink-4)]" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+          <Btn
+            variant="primary"
+            className="mt-3"
+            disabled={busy || align.state === 'generating'}
+            onClick={() => generateFromAlign(task.id)}
+          >
+            {align.state === 'generating' ? '正在生成…' : '生成邮件'}
+          </Btn>
+        </div>
+      )}
+
+      {busy && (
+        <div className="mt-4 flex h-5 items-center gap-2 text-[12px] text-[var(--accent-ink)]">
+          <span className="size-1.5 animate-pulse rounded-full bg-[var(--accent)]" />
+          正在对齐意图…
+        </div>
+      )}
+
+      {align.error && (
+        <div role="alert" className="mt-4 flex items-center gap-2 rounded-xl bg-red-50 p-3 text-[13px]">
+          <span className="min-w-0 flex-1">{align.error}</span>
+          <Btn size="sm" disabled={busy} onClick={() => sendAlign(task.id)}>
+            重试
+          </Btn>
+        </div>
+      )}
+
+      <div className="mt-5 flex h-10 items-center gap-2 rounded-xl border border-[var(--line)] pl-3 pr-1 focus-within:border-[#c9d2fb]">
+        <input
+          value={freeText}
+          onChange={(e) => setFreeText(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && submit(textFromSelections())}
+          placeholder="输入回复或补充…"
+          aria-label="输入回复或补充"
+          className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-[var(--ink-4)]"
+        />
+        {!!lastQuestions?.length && (
+          <Btn
+            size="sm"
+            variant="outline"
+            className="shrink-0"
+            disabled={busy}
+            onClick={() => submit(textWithDefaults())}
+          >
+            按默认
+          </Btn>
+        )}
+        <button
+          type="button"
+          onClick={() => submit(textFromSelections())}
+          disabled={!canSend}
+          aria-label="发送"
+          className="grid size-8 shrink-0 place-items-center rounded-lg text-[var(--ink-3)] transition-colors hover:bg-[var(--wash)] hover:text-[var(--ink)] disabled:opacity-40"
+        >
+          <ArrowUp className="size-4" />
+        </button>
+      </div>
     </div>
   )
 }

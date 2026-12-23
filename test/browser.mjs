@@ -24,6 +24,43 @@ function answer({ system, messages }) {
   assert.ok(directive, '缺少结构化动作指令')
   if (directive.includes('仅按指定分工分析')) return { points: ['保留条件'] }
   if (input.request === '模拟首次失败') throw Object.assign(Error(), { code: 'denied' })
+  if (directive.includes('多轮对齐意图')) {
+    const turns = input.alignTurns ?? []
+    if (turns.length <= 1)
+      return {
+        saying: '客户读完可能不知道这次需要他确认调整，还是只需了解进度。',
+        ready: false,
+        questions: [
+          {
+            q: '希望客户怎么回应？',
+            options: [
+              { label: '仅同步，不要求回复', isDefault: true },
+              { label: '请客户反馈对其安排的影响' },
+            ],
+          },
+          {
+            q: '开头先讲什么？',
+            options: [
+              { label: '直接说明延期，新日期仍在评估', isDefault: true },
+              { label: '先简短致歉，再说明变化' },
+            ],
+          },
+        ],
+        brief: null,
+      }
+    return {
+      saying: '信息已经足够，我先整理理解。',
+      ready: true,
+      questions: [],
+      brief: {
+        purpose: '向客户同步上线延期',
+        audienceAction: '仅知悉，不要求回复',
+        approach: '直接说明延期，新日期仍在评估',
+        facts: ['上线延期', '新日期仍在评估'],
+        undecided: ['具体上线时间'],
+      },
+    }
+  }
   if (directive.includes('理解要求'))
     return {
       complexity: '简单',
@@ -36,9 +73,16 @@ function answer({ system, messages }) {
           ? [{ q: '已批准？', options: ['是', '否', '负责人：————'] }]
           : [],
     }
-  if (directive.includes('独立审核') || directive.includes('逐条对照')) {
+  if (directive.includes('{"issues":')) {
     if (input.candidates)
       return { issues: input.candidates.map((i) => ({ ...i, choices: i.options.map((o) => o.label) })) }
+    if (input.body.includes('Optional check'))
+      return {
+        issues: [
+          { level: 'high', quote: 'Optional check', problem: '必须处理', why: '有风险', fix: '请修改' },
+          { level: 'optional', quote: 'Optional check', problem: '措辞可优化', why: '更顺', fix: '可更简洁' },
+        ],
+      }
     return {
       issues: input.body.includes('Friday')
         ? [
@@ -256,6 +300,8 @@ try {
   await click('开始审核')
   await see('发布条件')
   assert.equal(await page.getByText('发送设置 · 请在邮箱中核对').count(), 0)
+  assert.equal(await page.getByText(/业务台账|运行记录/).count(), 0)
+  assert.ok(((await state()).tasks[0].traces ?? []).length > 0)
   await open()
   await page.getByRole('button', { name: /未命名邮件/ }).click()
   await click('背景')
@@ -383,6 +429,23 @@ try {
   await page.getByText(/已保存「我的风格」/).waitFor()
   assert.ok(!JSON.stringify(await state()).includes('SAMPLE_PRIVATE'))
   assert.equal((await state()).settings.style, 'standard')
+  await page.getByRole('button', { name: /^标准/ }).first().click()
+  await see('公共规范参考示例')
+  await see('美国联邦简明语言指南（原则提炼）')
+  await page.getByRole('button', { name: '已启用', exact: true }).first().click()
+  await page.getByRole('button', { name: '已停用', exact: true }).first().waitFor()
+  let savedStd
+  for (let i = 0; i < 20; i++) {
+    savedStd = (await state()).styles.find((s) => s.id === 'standard')
+    if (savedStd?.examples?.[0]?.enabled === false) break
+    await new Promise((r) => setTimeout(r, 50))
+  }
+  assert.equal(savedStd.examples[0].enabled, false)
+  assert.equal(savedStd.examples[0].builtin, true)
+  assert.ok(savedStd.examples[0].source.includes('原则提炼'))
+  await page.getByRole('button', { name: '已停用', exact: true }).first().click()
+  await page.getByRole('button', { name: '已启用', exact: true }).first().waitFor()
+  console.log('AC-P04 preset example readonly with source and disable toggle passed')
   await click('设置')
   assert.equal(await page.getByText('审核分组').count(), 0)
   await click('刷新模型')
@@ -464,6 +527,22 @@ try {
   assert.ok((await page.getByPlaceholder('粘贴待审核的邮件正文').boundingBox()).height === 84)
   await page.setViewportSize({ width: 1260, height: 860 })
   await click('撰写')
+  await see('直接起草')
+  assert.equal(
+    await page.getByRole('button', { name: '直接起草', exact: true }).getAttribute('aria-pressed'),
+    'true',
+  )
+  await see('重要邮件（谈延期、请求拍板、写给客户或上级）可先对齐意图再动笔。')
+  await click('先对齐再写')
+  await see('发送后先进入问答（每轮 ≤3 题，选项可带默认），确认理解后再点生成。')
+  assert.equal(
+    await page.getByRole('button', { name: '先对齐再写', exact: true }).getAttribute('aria-pressed'),
+    'true',
+  )
+  await click('直接起草')
+  await click('审核')
+  assert.equal(await page.getByRole('button', { name: '先对齐再写', exact: true }).count(), 0)
+  await click('撰写')
   await page.getByRole('button', { name: /复杂程度.*自动/ }).click()
   await page.locator('[popover] button').filter({ hasText: '复杂' }).click()
   await homeInput.fill('请同步项目进度')
@@ -494,6 +573,39 @@ try {
   assert.equal(lockedTask.runId, undefined)
   assert.equal(lockedTask.review.status, 'error')
   console.log('AC-23 delayed review cannot overwrite finalized task passed')
+  await click('审核')
+  await page.getByPlaceholder('粘贴待审核的邮件正文').fill('Optional check body')
+  await click('开始审核')
+  await see('措辞可优化')
+  assert.equal(await page.getByRole('checkbox').count(), 2)
+  assert.equal(await page.getByRole('checkbox').nth(0).isChecked(), false)
+  assert.equal(await page.getByRole('checkbox').nth(1).isChecked(), false)
+  await click('全选（不含可选优化）')
+  assert.equal(await page.getByRole('checkbox').nth(0).isChecked(), true)
+  assert.equal(await page.getByRole('checkbox').nth(1).isChecked(), false)
+  await page.getByRole('checkbox').nth(1).check()
+  await click('取消全选')
+  assert.equal(await page.getByRole('checkbox').nth(0).isChecked(), false)
+  assert.equal(await page.getByRole('checkbox').nth(1).isChecked(), true)
+  console.log('AC-U05 optional not selected by default and excluded from select-all passed')
+  await open()
+  await click('先对齐再写')
+  await homeInput.fill('上线要延期，写给客户，新日期还在评估。')
+  const alignStart = calls.length
+  await click('开始撰写')
+  await see('希望客户怎么回应？')
+  assert.equal(calls.length, alignStart + 1)
+  await click('按默认')
+  await see('我对这封邮件的理解')
+  assert.equal(calls.length, alignStart + 2)
+  await click('生成邮件')
+  await page.locator('article textarea').waitFor({ timeout: 30000 })
+  assert.ok((await editor.inputValue()).includes('周五发布'))
+  const alignTask = (await state()).tasks[0]
+  assert.equal(alignTask.versions.length, 1)
+  assert.ok(alignTask.align.briefVersion >= 1)
+  assert.ok(alignTask.align.brief)
+  console.log('AC-A align brief then explicit generate passed')
   await click('历史')
   await click('清空')
   await click('确认清空？')
@@ -516,6 +628,22 @@ try {
       .innerText()
       .catch(() => ''),
     (await state())?.tasks?.[0]?.review,
+    JSON.stringify(
+      ((t) => t && {
+        phase: t.phase, error: t.error, kind: t.kind,
+        versions: t.versions?.length, body: t.body?.slice(0, 80),
+        align: t.align && { state: t.align.state, briefVersion: t.align.briefVersion, hasBrief: !!t.align.brief, turns: t.align.turns?.length, error: t.align.error },
+        runId: !!t.runId,
+      })((await state())?.tasks?.[0]),
+    ),
+    await page
+      .evaluate(() => ({
+        url: location.href,
+        bodyText: document.body.innerText.slice(0, 220),
+        article: document.querySelector('article')?.innerHTML?.slice(0, 240) ?? null,
+        textareas: [...document.querySelectorAll('textarea')].map((t) => t.value.slice(0, 40)),
+      }))
+      .catch(() => 'eval-failed'),
   )
   throw e
 } finally {

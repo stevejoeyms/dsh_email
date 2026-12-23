@@ -1,7 +1,7 @@
 import { FillChoice, needsInput } from './FillChoice'
 import type { CheckTarget } from './context'
 import { routingOnly } from '../../package/preflight.js'
-import { recordNote, checklist } from './context'
+import { recordNote, checklist, issueSig, recordIssueState, removeIssueHistory } from './context'
 import { useState } from 'react'
 import { RotateCw } from 'lucide-react'
 import { useStore } from './store'
@@ -10,6 +10,14 @@ import { AutoText, Btn, cx, LEVEL, Spinner } from './ui'
 import type { Issue, Task } from './types'
 
 const GROUPS: Issue['level'][] = ['high', 'confirm', 'suggest', 'optional']
+
+const HISTORY_LABELS: Record<string, string> = {
+  answered: '已答待应用',
+  modified: '已修改待复核',
+  resolved: '已解决',
+  kept: '已保留',
+  skipped: '已跳过',
+}
 
 export default function ReviewPanel({
   task,
@@ -154,24 +162,30 @@ function ModelReview({ task, stale }: { task: Task; stale: boolean }) {
   const answer = (i: Issue, a: number | string) => {
     const opt = typeof a === 'number' ? i.options?.[a] : undefined
     const fact = opt?.fact ?? (typeof a === 'string' && a !== 'skip' ? a : '')
-    patch((t) => ({
-      ...t,
-      proposal: undefined,
-      confirmed: fact
-        ? [...(t.confirmed ?? []).filter((x) => x.question !== i.problem), { question: i.problem, answer: fact }]
-        : t.confirmed,
-      review: t.review && {
-        ...t.review,
-        answers: { ...t.review.answers, [i.id]: a },
-        selected:
-          opt?.effect === 'keep' || opt?.effect === 'skip' || a === 'skip'
-            ? t.review.selected.filter((x) => x !== i.id)
-            : fact.trim() && i.quote && !t.review.selected.includes(i.id)
-              ? [...t.review.selected, i.id]
-              : t.review.selected,
-        answerFacts: fact ? { ...(t.review.answerFacts ?? {}), [i.id]: fact } : t.review.answerFacts,
-      },
-    }))
+    patch((t) => {
+      const base = {
+        ...t,
+        proposal: undefined,
+        confirmed: fact
+          ? [...(t.confirmed ?? []).filter((x) => x.question !== i.problem), { question: i.problem, answer: fact }]
+          : t.confirmed,
+        review: t.review && {
+          ...t.review,
+          answers: { ...t.review.answers, [i.id]: a },
+          selected:
+            opt?.effect === 'keep' || opt?.effect === 'skip' || a === 'skip'
+              ? t.review.selected.filter((x) => x !== i.id)
+              : fact.trim() && i.quote && !t.review.selected.includes(i.id)
+                ? [...t.review.selected, i.id]
+                : t.review.selected,
+          answerFacts: fact ? { ...(t.review.answerFacts ?? {}), [i.id]: fact } : t.review.answerFacts,
+        },
+      }
+      if (a === 'skip') return recordIssueState(base, i, 'skipped')
+      if (opt?.effect === 'keep') return recordIssueState(base, i, 'kept')
+      if (fact) return recordIssueState(base, i, 'answered')
+      return base
+    })
   }
   const clearAnswer = (id: string) =>
     patch((t) => {
@@ -180,13 +194,15 @@ function ModelReview({ task, stale }: { task: Task; stale: boolean }) {
       delete answers[id]
       const answerFacts = { ...(t.review.answerFacts ?? {}) }
       delete answerFacts[id]
-      const question = t.review.issues.find((i) => i.id === id)?.problem
-      return {
+      const issueItem = t.review.issues.find((i) => i.id === id)
+      const question = issueItem?.problem
+      const next = {
         ...t,
         confirmed: t.review.answerFacts?.[id] ? t.confirmed?.filter((f) => f.question !== question) : t.confirmed,
         proposal: undefined,
         review: { ...t.review, answers, answerFacts, selected: t.review.selected.filter((x) => x !== id) },
       }
+      return issueItem ? removeIssueHistory(next, issueItem) : next
     })
   const toggle = (id: string) =>
     patch((t) =>
@@ -203,13 +219,18 @@ function ModelReview({ task, stale }: { task: Task; stale: boolean }) {
           }
         : t,
     )
-  const toggleAll = (allIds: string[]) =>
+  const toggleAll = (ids: string[]) =>
     patch((t) =>
       t.review
         ? {
             ...t,
             proposal: undefined,
-            review: { ...t.review, selected: allIds.every((id) => t.review!.selected.includes(id)) ? [] : allIds },
+            review: {
+              ...t.review,
+              selected: ids.every((id) => t.review!.selected.includes(id))
+                ? t.review.selected.filter((id) => !ids.includes(id))
+                : [...new Set([...t.review.selected, ...ids])],
+            },
           }
         : t,
     )
@@ -246,6 +267,8 @@ function ModelReview({ task, stale }: { task: Task; stale: boolean }) {
         i.options?.[Number(r.answers[i.id])]?.effect !== 'keep',
     )
     .map((i) => i.id)
+  const bulkIds = selectableIds.filter((id) => r.issues.find((i) => i.id === id)?.level !== 'optional')
+  const hasOptional = bulkIds.length < selectableIds.length
 
   return (
     <div className="flex min-h-full flex-col">
@@ -257,13 +280,18 @@ function ModelReview({ task, stale }: { task: Task; stale: boolean }) {
           {optional > 0 && ` · ${optional} 项可选优化`}
         </span>
         <span className="ml-auto" />
-        {selectableIds.length > 0 && !stale && !locked && (
+        {bulkIds.length > 0 && !stale && !locked && (
           <button
             disabled={!!task.runId}
-            onClick={() => toggleAll(selectableIds)}
+            onClick={() => toggleAll(bulkIds)}
+            title={hasOptional ? '不含可选优化；可选优化需逐项勾选' : undefined}
             className="text-[12px] text-[var(--ink-3)] hover:text-[var(--ink)]"
           >
-            {selectableIds.every((id) => r.selected.includes(id)) ? '取消全选' : '全选'}
+            {bulkIds.every((id) => r.selected.includes(id))
+              ? '取消全选'
+              : hasOptional
+                ? '全选（不含可选优化）'
+                : '全选'}
           </button>
         )}
         {!stale && (
@@ -307,6 +335,11 @@ function ModelReview({ task, stale }: { task: Task; stale: boolean }) {
                   <IssueCard
                     key={r.round + i.id}
                     issue={i}
+                    stateLabel={
+                      HISTORY_LABELS[
+                        task.issueHistory?.find((h) => h.sig === issueSig(i.problem, i.quote))?.state ?? ''
+                      ]
+                    }
                     answer={r.answers[i.id]}
                     selected={r.selected.includes(i.id)}
                     comment={comments[i.id] ?? ''}
@@ -362,6 +395,7 @@ function ModelReview({ task, stale }: { task: Task; stale: boolean }) {
 
 function IssueCard({
   issue: i,
+  stateLabel,
   answer,
   selected,
   comment,
@@ -372,6 +406,7 @@ function IssueCard({
   disabled,
 }: {
   issue: Issue
+  stateLabel?: string
   answer: number | string | undefined
   selected: boolean
   comment: string
@@ -412,7 +447,14 @@ function IssueCard({
           <span className="text-[12px] text-[var(--ink-3)]">材料遗漏 · 仅补充背景</span>
         )}
         <p className="mt-2 text-xs">{i.fix}</p>
-        <p className="mt-2 text-[13px] leading-[1.65] text-[var(--ink-2)]">{i.problem}</p>
+        <p className="mt-2 text-[13px] leading-[1.65] text-[var(--ink-2)]">
+          {i.problem}
+          {stateLabel && (
+            <span className="ml-1.5 rounded bg-[var(--wash)] px-1.5 py-0.5 align-middle text-[11px] text-[var(--ink-3)]">
+              {stateLabel}
+            </span>
+          )}
+        </p>
         {answer === undefined ? (
           template ? (
             <FillChoice
@@ -509,7 +551,14 @@ function IssueCard({
           <div onClick={() => !disabled && onToggle()} className="cursor-pointer">
             <Quote text={i.quote} />
           </div>
-          <p className="mt-2 text-[13px] leading-[1.65] text-[var(--ink-2)]">{i.problem}</p>
+          <p className="mt-2 text-[13px] leading-[1.65] text-[var(--ink-2)]">
+          {i.problem}
+          {stateLabel && (
+            <span className="ml-1.5 rounded bg-[var(--wash)] px-1.5 py-0.5 align-middle text-[11px] text-[var(--ink-3)]">
+              {stateLabel}
+            </span>
+          )}
+        </p>
           {i.fix && (
             <div className="mt-2 text-[13px] leading-[1.65]">
               <span className="text-[var(--ink-3)]">改为 </span>

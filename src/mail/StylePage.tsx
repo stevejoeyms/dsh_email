@@ -4,9 +4,10 @@ import { useStore } from './store'
 import { AutoText, Btn, cx, Spinner, timeLabel } from './ui'
 import { AutoTextFocus } from './Home'
 import { RULE_KEYS, SAMPLE_EMAILS, TRIAL_SCENES } from './data'
-import type { Lang, StyleCard, StyleRule } from './types'
+import type { Lang, StyleCard, StyleExample, StyleRule } from './types'
 
 import { styleCall } from '../rpc'
+import { selectStyleExamples } from './engine'
 
 export default function StylePage({ focus }: { focus?: string }) {
   const { styles, setStyles, settings, toast } = useStore()
@@ -14,6 +15,11 @@ export default function StylePage({ focus }: { focus?: string }) {
   const [sel, setSel] = useState(focus ?? 'mine')
   const [pending, setPending] = useState<StyleCard | null>(null)
   const [edits, setEdits] = useState<Record<string, StyleRule[]>>({})
+  const [exampleEdits, setExampleEdits] = useState<Record<string, StyleExample[]>>({})
+  const [newExText, setNewExText] = useState('')
+  const [newExLang, setNewExLang] = useState<Lang>('中文')
+  const [newExScene, setNewExScene] = useState('')
+  const [newExKey, setNewExKey] = useState('')
   const [importing, setImporting] = useState(false)
   const [tab, setTab] = useState<'card' | 'trial'>('card')
   const [trialCompare, setTrialCompare] = useState(false)
@@ -22,7 +28,13 @@ export default function StylePage({ focus }: { focus?: string }) {
 
   const card: StyleCard | undefined = sel === 'mine' ? (pending ?? saved) : styles.find((s) => s.id === sel)
   const rules = card ? (sel === 'mine' ? card.rules : (edits[sel] ?? card.rules)) : []
-  const dirty = sel === 'mine' ? !!pending : !!edits[sel]
+  const examples = sel === 'mine' ? (card?.examples ?? []) : (exampleEdits[sel] ?? card?.examples ?? [])
+  const dirty = sel === 'mine' ? !!pending : !!edits[sel] || !!exampleEdits[sel]
+  const mineCard = pending ?? saved
+  const mineMeta =
+    pending && !saved
+      ? '未保存'
+      : `${mineCard?.samples ?? 10} 封样本${mineCard?.examples?.length ? ` · 保存示例 ${mineCard.examples.length} 个` : ''}`
   const showImport = sel === 'mine' && (importing || !card)
 
   const setRules = (next: StyleRule[]) => {
@@ -32,6 +44,35 @@ export default function StylePage({ focus }: { focus?: string }) {
   }
   const updateRule = (key: string, text: string) =>
     setRules(rules.map((r) => (r.key === key ? { ...r, text } : r)))
+
+  const setExamples = (next: StyleExample[]) => {
+    if (!card) return
+    if (sel === 'mine') setPending({ ...card, examples: next })
+    else if (card.kind === 'custom') setExampleEdits((e) => ({ ...e, [sel]: next }))
+    else if (card.kind === 'preset')
+      setStyles((s) => s.map((x) => (x.id === card.id ? { ...x, examples: next } : x)))
+  }
+  const updateExample = (id: string, patch: Partial<StyleExample>) =>
+    setExamples(examples.map((ex) => (ex.id === id ? { ...ex, ...patch } : ex)))
+  const removeExample = (id: string) => setExamples(examples.filter((ex) => ex.id !== id))
+  const addExample = () => {
+    const text = newExText.trim()
+    if (!text || !card || card.kind === 'preset') return
+    setExamples([
+      ...examples,
+      {
+        id: crypto.randomUUID(),
+        text,
+        lang: newExLang,
+        scene: newExScene.trim(),
+        ...(newExKey ? { key: newExKey } : {}),
+        enabled: true,
+      },
+    ])
+    setNewExText('')
+    setNewExScene('')
+    setNewExKey('')
+  }
 
   const flash = (keys: string[]) => {
     setHl(keys)
@@ -54,7 +95,7 @@ export default function StylePage({ focus }: { focus?: string }) {
     }
   }
 
-  const copyAsCustom = (from: StyleCard, rs: StyleRule[], name?: string) => {
+  const copyAsCustom = (from: StyleCard, rs: StyleRule[], name?: string, exs?: StyleExample[]) => {
     const id = `custom-${Date.now()}`
     setStyles((s) => [
       ...s,
@@ -64,10 +105,23 @@ export default function StylePage({ focus }: { focus?: string }) {
         kind: 'custom',
         desc: `基于「${from.name}」`,
         rules: rs,
+        examples: (exs ?? from.examples)?.map(({ id: exId, text, lang, scene, key, enabled }) => ({
+          id: exId,
+          text,
+          lang,
+          scene,
+          ...(key ? { key } : {}),
+          enabled,
+        })),
         savedAt: Date.now(),
       },
     ])
     setEdits((e) => {
+      const n = { ...e }
+      delete n[from.id]
+      return n
+    })
+    setExampleEdits((e) => {
       const n = { ...e }
       delete n[from.id]
       return n
@@ -79,14 +133,21 @@ export default function StylePage({ focus }: { focus?: string }) {
   const save = () => {
     if (!card) return
     if (sel === 'mine' && pending) {
-      const next = { ...pending, savedAt: Date.now() }
+      const next = { ...pending, examples: pending.examples ?? saved?.examples, savedAt: Date.now() }
       setStyles((s) => (saved ? s.map((x) => (x.kind === 'mine' ? next : x)) : [next, ...s]))
       setPending(null)
       toast('已保存「我的风格」。默认风格没有改变，撰写时可直接选用')
-    } else if (card.kind === 'preset') copyAsCustom(card, rules)
+    } else if (card.kind === 'preset') copyAsCustom(card, rules, undefined, examples)
     else {
-      setStyles((s) => s.map((x) => (x.id === card.id ? { ...x, rules, savedAt: Date.now() } : x)))
+      setStyles((s) =>
+        s.map((x) => (x.id === card.id ? { ...x, rules, examples: exampleEdits[sel] ?? x.examples, savedAt: Date.now() } : x)),
+      )
       setEdits((e) => {
+        const n = { ...e }
+        delete n[sel]
+        return n
+      })
+      setExampleEdits((e) => {
         const n = { ...e }
         delete n[sel]
         return n
@@ -106,7 +167,7 @@ export default function StylePage({ focus }: { focus?: string }) {
               active={sel === 'mine'}
               onClick={() => setSel('mine')}
               name="我的风格"
-              meta={pending && !saved ? '未保存' : `${(pending ?? saved)?.samples ?? 10} 封样本`}
+              meta={mineMeta}
               isDefault={settings.style === 'mine'}
             />
           ) : (
@@ -161,7 +222,7 @@ export default function StylePage({ focus }: { focus?: string }) {
             <ImportView
               hasSaved={!!saved}
               onCancel={() => setImporting(false)}
-              onDone={(n, extracted) => {
+              onDone={(n, extracted, candidates) => {
                 setPending({
                   id: 'mine',
                   name: '我的风格',
@@ -169,9 +230,15 @@ export default function StylePage({ focus }: { focus?: string }) {
                   desc: `基于 ${n} 封样本`,
                   rules: extracted,
                   samples: n,
+                  examples: (candidates ?? []).map((c) => ({
+                    ...c,
+                    id: crypto.randomUUID(),
+                    enabled: true,
+                  })),
                 })
                 setImporting(false)
                 setTab('card')
+                toast(`示例提取 ${(candidates ?? []).length} 条`)
               }}
             />
           ) : card ? (
@@ -207,7 +274,7 @@ export default function StylePage({ focus }: { focus?: string }) {
                       重新导入
                     </Btn>
                   )}
-                  <Btn size="sm" onClick={() => copyAsCustom(card, rules)}>
+                  <Btn size="sm" onClick={() => copyAsCustom(card, rules, undefined, examples)}>
                     复制为自定义
                   </Btn>
                   <Btn size="sm" variant="primary" disabled={!dirty} onClick={save}>
@@ -244,6 +311,7 @@ export default function StylePage({ focus }: { focus?: string }) {
               {card.kind === 'mine' && tab === 'trial' ? (
                 <Trial
                   rules={rules}
+                  styleCard={card}
                   compare={trialCompare}
                   onCompareChange={setTrialCompare}
                   onProposals={(ps) => {
@@ -281,6 +349,141 @@ export default function StylePage({ focus }: { focus?: string }) {
                       )
                     })}
                   </div>
+                  {(card.kind !== 'preset' || examples.length > 0) && (
+                    <div className="mt-6">
+                      <div className="mb-2 text-[11px] font-medium text-[var(--ink-3)]">
+                        {card.kind === 'preset' ? '公共规范参考示例' : '表达示例'}
+                      </div>
+                      {card.kind === 'preset' && (
+                        <p className="mb-2 text-[12px] leading-5 text-[var(--ink-4)]">
+                          提炼自公开写作标准，供结构节奏参考，非本人风格、非事实或承诺。
+                        </p>
+                      )}
+                      {card.kind === 'mine' && !examples.length && (
+                        <p className="text-[12px] leading-5 text-[var(--ink-4)]">
+                          暂无表达示例，仅使用风格规则。可重新导入或在下方手动添加。
+                        </p>
+                      )}
+                      <div className="space-y-2">
+                        {examples.map((ex) => (
+                          <div
+                            key={ex.id}
+                            className="rounded-xl border border-[var(--line)] bg-white px-3.5 py-3"
+                          >
+                            <div className="mb-1.5 flex flex-wrap items-center gap-1.5 text-[12px] text-[var(--ink-3)]">
+                              <span>{ex.lang}</span>
+                              {ex.scene && <span>{ex.scene}</span>}
+                              {ex.key && <span>{ex.key}</span>}
+                              {ex.source && <span className="text-[var(--ink-4)]">{ex.source}</span>}
+                              <Btn
+                                size="sm"
+                                variant={ex.enabled ? 'subtle' : 'ghost'}
+                                onClick={() => updateExample(ex.id, { enabled: !ex.enabled })}
+                              >
+                                {ex.enabled ? '已启用' : '已停用'}
+                              </Btn>
+                              {card.kind !== 'preset' && (
+                                <button
+                                  type="button"
+                                  onClick={() => removeExample(ex.id)}
+                                  aria-label="删除示例"
+                                  className="ml-auto rounded p-1 text-[var(--ink-3)] hover:bg-black/5 hover:text-[var(--ink)]"
+                                >
+                                  <X className="size-3.5" />
+                                </button>
+                              )}
+                            </div>
+                            {card.kind === 'preset' ? (
+                              <p className="whitespace-pre-wrap text-[13px] leading-6">{ex.text}</p>
+                            ) : (
+                              <AutoText
+                                value={ex.text}
+                                onChange={(v) => updateExample(ex.id, { text: v })}
+                                className="rounded-lg bg-[var(--wash)] px-2.5 py-1.5 text-[13px] leading-6"
+                              />
+                            )}
+                            {card.kind !== 'preset' && (
+                              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                                <input
+                                  value={ex.scene}
+                                  onChange={(e) => updateExample(ex.id, { scene: e.target.value })}
+                                  placeholder="适用场景"
+                                  aria-label="示例场景"
+                                  className="h-7 min-w-0 flex-1 rounded-lg bg-[var(--wash)] px-2 text-[12px] outline-none placeholder:text-[var(--ink-4)]"
+                                />
+                                <select
+                                  value={ex.key ?? ''}
+                                  onChange={(e) =>
+                                    updateExample(ex.id, { key: e.target.value || undefined })
+                                  }
+                                  aria-label="关联习惯键"
+                                  className="h-7 rounded-lg bg-[var(--wash)] px-1.5 text-[12px] outline-none"
+                                >
+                                  <option value="">未关联</option>
+                                  {RULE_KEYS.map((k) => (
+                                    <option key={k} value={k}>
+                                      {k}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                      {card.kind !== 'preset' && (
+                        <div className="mt-3 space-y-2.5 rounded-xl border border-dashed border-[#d9dce2] px-3.5 py-3">
+                          <AutoText
+                            value={newExText}
+                            onChange={setNewExText}
+                            placeholder="粘贴一段本人写过的表达…"
+                            className="rounded-lg bg-[var(--wash)] px-2.5 py-1.5 text-[13px] leading-6"
+                          />
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <div className="flex rounded-lg bg-[var(--wash)] p-0.5">
+                              {(['中文', 'English'] as Lang[]).map((l) => (
+                                <button
+                                  key={l}
+                                  type="button"
+                                  onClick={() => setNewExLang(l)}
+                                  aria-pressed={newExLang === l}
+                                  className={cx(
+                                    'rounded-md px-2.5 py-0.5 text-[12px]',
+                                    newExLang === l ? 'bg-white text-[var(--ink)] shadow-sm' : '',
+                                  )}
+                                >
+                                  {l}
+                                </button>
+                              ))}
+                            </div>
+                            <input
+                              value={newExScene}
+                              onChange={(e) => setNewExScene(e.target.value)}
+                              placeholder="适用场景（可选）"
+                              aria-label="新增示例场景"
+                              className="h-7 min-w-0 flex-1 rounded-lg bg-[var(--wash)] px-2 text-[12px] outline-none placeholder:text-[var(--ink-4)]"
+                            />
+                            <select
+                              value={newExKey}
+                              onChange={(e) => setNewExKey(e.target.value)}
+                              aria-label="新增示例关联习惯键"
+                              className="h-7 rounded-lg bg-[var(--wash)] px-1.5 text-[12px] outline-none"
+                            >
+                              <option value="">未关联</option>
+                              {RULE_KEYS.map((k) => (
+                                <option key={k} value={k}>
+                                  {k}
+                                </option>
+                              ))}
+                            </select>
+                            <Btn size="sm" variant="primary" disabled={!newExText.trim()} onClick={addExample}>
+                              添加
+                            </Btn>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
                   <div className="mt-5 flex h-10 items-center gap-2 rounded-xl border border-[var(--line)] pl-3.5 pr-1 focus-within:border-[#c9d2fb]">
                     <input
                       value={nl}
@@ -346,7 +549,11 @@ function ImportView({
   onCancel,
 }: {
   hasSaved: boolean
-  onDone: (n: number, extracted: StyleRule[]) => void
+  onDone: (
+    n: number,
+    extracted: StyleRule[],
+    examples: { text: string; lang: Lang; scene: string; key?: string }[],
+  ) => void
   onCancel: () => void
 }) {
   const { settings, toast } = useStore()
@@ -449,7 +656,7 @@ function ImportView({
               return
             }
             styleCall(settings, 'extract', { samples })
-              .then((out) => onDone(samples.length, out.rules))
+              .then((out) => onDone(samples.length, out.rules, out.examples ?? []))
               .catch((e) => toast(e.message))
               .finally(() => setBusy(false))
           }}
@@ -464,11 +671,13 @@ function ImportView({
 
 function Trial({
   rules,
+  styleCard,
   compare,
   onCompareChange,
   onProposals,
 }: {
   rules: StyleRule[]
+  styleCard: StyleCard | undefined
   compare: boolean
   onCompareChange: (v: boolean) => void
   onProposals: (ps: StyleRule[]) => void
@@ -480,6 +689,7 @@ function Trial({
   const [busy, setBusy] = useState(false)
   const [props, setProps] = useState<(StyleRule & { before: string; after: string })[] | null>(null)
   const [picked, setPicked] = useState<string[]>([])
+  const [usedCount, setUsedCount] = useState(0)
 
   const { settings, toast } = useStore()
   const [standard, setStandard] = useState('')
@@ -490,11 +700,13 @@ function Trial({
     if (busy || !s.trim()) return
     setBusy(true)
     try {
+      const pickedExamples = selectStyleExamples(styleCard, l, s)
       const input = { scene: s, lang: l, glossary: settings.glossary }
       const [mine, base] = await Promise.all([
-        styleCall(settings, 'trial', { ...input, rules }),
+        styleCall(settings, 'trial', { ...input, rules, styleExamples: pickedExamples }),
         styleCall(settings, 'trial', input),
       ])
+      setUsedCount(pickedExamples.length)
       setScene(s)
       setLang(l)
       setOrig(mine.body)
@@ -513,7 +725,16 @@ function Trial({
     if (busy || !instruction.trim()) return
     setBusy(true)
     try {
-      const out = await styleCall(settings, 'trial', { rules, scene, lang, draft, instruction })
+      const pickedExamples = selectStyleExamples(styleCard, lang, scene ?? '')
+      const out = await styleCall(settings, 'trial', {
+        rules,
+        scene,
+        lang,
+        draft,
+        instruction,
+        styleExamples: pickedExamples,
+      })
+      setUsedCount(pickedExamples.length)
       setDraft(out.body)
       setEdits([...edits, instruction])
       setInstruction('')
@@ -602,6 +823,11 @@ function Trial({
           {[70, 100, 90, 55].map((w, i) => (
             <div key={i} className="skeleton h-3.5" style={{ width: `${w}%` }} />
           ))}
+        </div>
+      )}
+      {scene && !busy && (
+        <div className="mt-3 text-[12px] text-[var(--ink-3)]">
+          {usedCount ? `本次引用示例 ${usedCount} 个` : '未引用示例，仅规则'}
         </div>
       )}
       {scene && !busy && (

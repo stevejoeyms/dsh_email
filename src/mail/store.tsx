@@ -2,7 +2,7 @@ import { recordNote } from './context'
 import { rpc } from '../rpc'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Settings, StyleCard, Task } from './types'
-import { PRESETS } from './data'
+import { mergePresetStyles, PRESETS } from './data'
 
 export type View =
   { name: 'home'; preset?: HomePreset } | { name: 'task'; id: string } | { name: 'style'; focus?: string }
@@ -66,6 +66,18 @@ function recover(t: Task): Task {
   }
   if (!t.runId) return t
   const reviewing = t.review?.status === 'loading'
+  if (t.align && !t.versions.length)
+    return {
+      ...t,
+      runId: undefined,
+      regenerating: undefined,
+      phase: 'clarify',
+      align: {
+        ...t.align,
+        state: t.align.brief ? 'ready' : 'talking',
+        error: '上次对齐已中断，可继续补充或重试',
+      },
+    }
   return {
     ...t,
     runId: undefined,
@@ -114,7 +126,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       .then(({ rev: r, data: d }) => {
         if (!alive) return
         rev.current = r
-        if (d) state.current = { ...d, settings: { ...d.settings, count: 3 }, tasks: d.tasks.map(recover) }
+        if (d)
+          state.current = {
+            ...d,
+            styles: mergePresetStyles(d.styles),
+            settings: { ...d.settings, count: 3 },
+            tasks: d.tasks.map(recover),
+          }
         render(state.current)
       })
       .catch(() => setError('无法读取本地邮件，请检查配置目录，原记录未覆盖。'))

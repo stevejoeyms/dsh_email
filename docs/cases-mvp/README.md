@@ -2,6 +2,21 @@
 
 2026-12-20。给评测和调优用，配套任务书见 [docs/eval/START.md](../eval/START.md)。全部材料虚构。原有方法题与通用题的实测记录见 [0.2.1 报告](../verification/v021/PROMPT-CHANGES.md)。
 
+## 第六轮：RC5 改稿与提取（试用反馈）
+
+[RC5 试用反馈](../RC5-FOLLOWUP.md) 的 3 个新案例见 [cases.round5.json](cases.round5.json)，判据与运行方式见 [rubric.round5.md](rubric.round5.md)，模型回归单独统计：R5a 改稿结尾弱请求后不得与首段重复（fix 示例措辞本身与首段冲突时须改写）；R5b 嵌套引文（带/不带句号）一并勾选后合并为一个并集 span、单条 edits 同时处理编号两问；R5c 风格提取示例含不合规项时不失败、只保留合规模例并返回 rules。对应 OpenSpec 变更 `fix-revise-overlap-and-consistency`、`fix-extract-example-tolerance`，契约层由 `test/core.test.mjs` 的 AC-R/AC-C/AC-X 用例覆盖。
+
+## 第四轮：审核去重（RC4 后续）
+
+同轮去重场景见 [OpenSpec 变更 dedupe-review-issues](../../openspec/changes/dedupe-review-issues/design.md) 的 AC-D01～AC-D06：三组都问会议时间、等价选项均表示「时间待定」、同句另有预算问题时，时间只问一次、等价选项只留一个、预算独立保留。契约层由 `test/core.test.mjs` 的 AC-D01~D03 用例覆盖；裁决模型的语义合并需另行小规模真实模型验证，未验证项见该变更的 verification.md。
+
+## 第五轮：引导模式、风格示例与基础能力（RC4 后续）
+
+- 引导模式（OpenSpec 变更 align-intent-write，AC-A01～AC-A06）：合成输入「上线要延期，写给客户，新日期还在评估」先收到问题（希望客户怎么回应、开头先讲什么，含默认项），点「按默认」后展示理解卡（目的、对方行动、写法思路、已确认事实、尚未确定），仅点「生成邮件」才撰写；展示前不得产生草稿，用户新消息使旧理解失效。浏览器场景见 `test/browser.mjs` 的 AC-A 段；多轮追问质量与承诺类默认拦截需真实模型小规模验证。
+- 风格示例（OpenSpec 变更 style-examples，AC-SE01～AC-SE06）：样本提取的候选示例须逐字来自样本正文（120 字内），确认保存后按语言/场景选用（上限 3 条）；停用或删除的示例不得进入新请求，无示例时仅用规则。契约层由 core.test 的 AC-SE 用例覆盖；「规则+示例」与「仅规则」的真实模型对照未跑，见该变更 verification.md。
+- 基础能力（OpenSpec 变更 base-writing-capabilities，AC-B01～AC-B04）：同一材料矩阵——单事项短邮件直接说事不编号；三项并列逐行列示；有真实步骤时才编号；「第一季度」序数语义不得误改；审核须查错漏重、拼写语法、标点、日期数字格式与专名一致性，并以收件人首读视角查歧义（可给出具体误读与最小改法），纯告知邮件不强加行动与期限。提示词契约由 core.test 的 AC-B/H 用例覆盖；真实模型成稿与审稿表现需另行小规模验证。
+- 跨轮与台账（OpenSpec 变更 review-cross-round、mail-ledger-trace）：回答后应用修改再复审不得换说法重问已定决定；业务台账可追溯问题来源、回答、勾选与复核结论，运行记录保留模型/档位/步数/耗时摘要。
+
 ## 第三轮试用回归
 
 [8 条交互与模型检查](round3.md) 覆盖首页、发送前自查、抄送边界、填空和过期状态。
@@ -19,6 +34,8 @@
 
 | 文件 | 内容 | 给谁 |
 |---|---|---|
+| cases.round2.json / rubric.round2.md | 第二轮 18 道模型回归题 | 评测者；判据只给评测者 |
+| cases.round5.json / rubric.round5.md | 第六轮（RC5）3 道回归题：改稿一致性、重叠合并、提取容错 | 评测者；判据只给评测者 |
 | cases.json | 方法题·调优集 72 题的输入 | 评测者；跑的时候一次只给被测模型一题 |
 | rubric.md | 方法题·调优集判据 | 只给评测者 |
 | cases.holdout.json | 方法题·留出集 39 题的输入 | 只给独立评测者 |

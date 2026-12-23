@@ -58,9 +58,13 @@ test('AC-21 只接受已发生且方向一致的改动，允许无偏好', () =>
 test('保留 v021 审核和裁决的严重度、降噪及关键风险约束', () => {
   for (const a of ['review', 'judge']) {
     const { system } = prompt(a, {})
-    for (const s of ['截断', 'WHY', 'high', '无关支线', '语义等价', '含税', '截止时间'])
+    for (const s of ['截断', '直接质问指责', 'high', '无关支线', '语义等价', '含税', '截止时间'])
       assert.ok(system.includes(s), s)
     assert.match(system, /主题[和与]正文/)
+    assert.match(system, /pendingGaps 仅是核查线索，不能作为证据/)
+    assert.match(system, /纯填空占位符不重复报，仍须保留同处独立风险/)
+    assert.doesNotMatch(system, /周四前约你|全大写 WHY/)
+    if (a === 'judge') assert.match(system, /不新增问题/)
   }
 })
 
@@ -80,5 +84,42 @@ test('第二轮题号、判据与验收场景逐项对应', async () => {
   for (const [id, action, input] of cases) {
     assert.ok(scenarios.includes(Number(id.slice(2, 4))))
     assert.ok(prompt(action, input).system)
+  }
+})
+
+test('澄清只阻塞无法安全完成的任务，复杂度单独判断', () => {
+  const { system } = prompt('understand', {})
+  assert.match(system, /能安全成稿时 questions 为空/)
+  assert.match(system, /不可用占位符绕过核实/)
+  assert.match(system, /已回答或跳过不重复问/)
+  assert.match(system, /复杂度与是否提问独立/)
+})
+
+test('AC-03/04 方法服从节点边界，成稿要求不进入局部编辑或审核', () => {
+  for (const action of ['write', 'rewrite', 'trial', 'review', 'judge', 'local', 'revise', 'learn']) {
+    const { system } = prompt(action, {}, action === 'review' ? ['商业风险'] : [])
+    assert.match(system, /## 角色与边界[\s\S]*## 当前任务与输出格式[\s\S]*## 方法参考/)
+    assert.doesNotMatch(system, /保留 UAT 范围|保留寒暄不能推出/)
+    assert.equal(system.includes('## 成稿取舍'), ['write', 'rewrite', 'trial'].includes(action))
+  }
+})
+
+test('AC-05 核对分项、身份和限制条件，重写未决冲突不得代选', () => {
+  for (const action of ['review', 'judge']) {
+    const { system } = prompt(action, {})
+    for (const term of ['分项合计', '百分点', '首次承诺', '来信地址', '展期', '称呼'])
+      assert.ok(system.includes(term), term)
+  }
+  assert.match(prompt('rewrite', {}).system, /保留争议原句.*pendingGaps/)
+})
+
+test('后置前提在审核与裁决均检查位置，避免连带修改说明句', () => {
+  for (const action of ['review', 'judge']) {
+    const { system } = prompt(
+      action,
+      { body: 'Delivery is subject to approval.' },
+      action === 'review' ? ['逻辑'] : [],
+    )
+    assert.match(system, /首次承诺句.*不要另报解释句/)
   }
 })

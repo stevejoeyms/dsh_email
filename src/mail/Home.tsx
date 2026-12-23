@@ -16,6 +16,7 @@ export default function Home({ preset }: { preset?: HomePreset }) {
   const { start } = useEngine()
   const [complexity, setComplexity] = useState<'自动' | '简单' | '复杂'>('自动')
   const [mode, setMode] = useState<'write' | 'review'>(preset?.mode ?? 'write')
+  const [writeMode, setWriteMode] = useState<'direct' | 'align'>('direct')
   const [text, setText] = useState(preset?.request ?? '')
   const [blocks, setBlocks] = useState<Block[]>(() => {
     const b: Block[] = []
@@ -44,6 +45,7 @@ export default function Home({ preset }: { preset?: HomePreset }) {
     const d = deriveFromBlocks(shown)
     start({
       kind: mode,
+      ...(mode === 'write' ? { mode: writeMode === 'align' ? ('align' as const) : ('direct' as const) } : {}),
       complexity: mode === 'write' ? complexity : '自动',
       request: text,
       material: mode === 'review' ? '' : d.material,
@@ -81,6 +83,7 @@ export default function Home({ preset }: { preset?: HomePreset }) {
       setLang(undefined)
       setStyle(undefined)
       setComplexity('自动')
+      setWriteMode('direct')
       return
     }
     const useExample = (text: string, blocks: Block[]) => {
@@ -149,12 +152,50 @@ export default function Home({ preset }: { preset?: HomePreset }) {
                   {label}
                 </button>
               ))}
-              {(!!text || !!blocks.length || langOverride || styleOverride || complexity !== '自动') && (
+              {(!!text ||
+                !!blocks.length ||
+                langOverride ||
+                styleOverride ||
+                complexity !== '自动' ||
+                writeMode !== 'direct') && (
                 <button className="ml-auto text-xs text-[var(--accent-ink)]" onClick={() => choose('clear')}>
                   {example ? '清空示例' : '清空内容和选项'}
                 </button>
               )}
             </div>
+
+            {mode === 'write' && (
+              <div className="rise mb-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 px-0.5">
+                <div role="group" aria-label="撰写方式" className="flex rounded-lg bg-[var(--wash)] p-0.5">
+                  {(
+                    [
+                      ['direct', '直接起草'],
+                      ['align', '先对齐再写'],
+                    ] as const
+                  ).map(([k, label]) => (
+                    <button
+                      key={k}
+                      type="button"
+                      onClick={() => setWriteMode(k)}
+                      aria-pressed={writeMode === k}
+                      className={cx(
+                        'h-6 rounded-md px-2.5 text-[12px] transition-colors',
+                        writeMode === k
+                          ? 'bg-white font-medium text-[var(--ink)] shadow-sm'
+                          : 'text-[var(--ink-3)] hover:text-[var(--ink)]',
+                      )}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <span className="text-[12px] leading-5 text-[var(--ink-3)]">
+                  {writeMode === 'align'
+                    ? '发送后先进入问答（每轮 ≤3 题，选项可带默认），确认理解后再点生成。'
+                    : '重要邮件（谈延期、请求拍板、写给客户或上级）可先对齐意图再动笔。'}
+                </span>
+              </div>
+            )}
 
             <div className="rounded-[20px] border border-[var(--line)] bg-white shadow-[0_8px_30px_-12px_rgba(20,30,60,0.12)] transition-shadow focus-within:shadow-[0_10px_36px_-12px_rgba(40,60,160,0.2)]">
               <div className="px-5 pt-4 pb-1">

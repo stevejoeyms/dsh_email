@@ -1,6 +1,6 @@
 {
   "name": "dsh-email-copilot",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "type": "module",
   "description": "个人商务邮件撰写、审核与风格管理",
   "engines": {

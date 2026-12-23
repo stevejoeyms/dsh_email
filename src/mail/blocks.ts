@@ -47,7 +47,7 @@ export function withBlocks(t: Task, blocks: Block[]): Task {
   }
 }
 
-export function snapshot(t: Task): GenSnapshot {
+export function snapshot(t: Task, exampleIds?: string[]): GenSnapshot {
   return {
     preserveLanguage: t.preserveLanguage,
     complexity: t.complexity,
@@ -60,6 +60,7 @@ export function snapshot(t: Task): GenSnapshot {
     blocks: t.blocks ?? [],
     userPurpose: t.userPurpose,
     purpose: t.understanding?.purpose ?? '',
+    ...(exampleIds ? { exampleIds } : {}),
   }
 }
 

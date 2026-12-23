@@ -5,15 +5,22 @@ import { dirname } from 'node:path'
 import { workflow } from '../package/workflow.js'
 const bank = process.env.MAIL_EVAL_SET ?? 'plugin'
 const mode = process.env.MAIL_EVAL_MODE ?? 'plugin'
+const skipClarify = process.env.MAIL_EVAL_SKIP_CLARIFY === '1'
 const rawLog = process.env.MAIL_EVAL_RAW_LOG || ''
 const files = {
   round2: '../docs/cases-mvp/cases.round2.json',
+  round5: '../docs/cases-mvp/cases.round5.json',
+  offline: '../docs/cases-mvp/cases.offline.json',
+  pairs: '../docs/eval/pairs.json',
+  uat: '../docs/verification/write-uat-cases.json',
   routing: './routing-cases.json',
   plugin: './model-cases.json',
   method: '../docs/cases-mvp/cases.json',
   general: '../docs/cases-mvp/cases.general.json',
   method_holdout: '../docs/cases-mvp/cases.holdout.json',
   general_holdout: '../docs/cases-mvp/cases.general.holdout.json',
+  general_write: '../docs/verification/v021/write-plan-a/cases.general-write.json',
+  write_review: '../docs/verification/v021/write-plan-b/cases.write-review.json',
 }
 if (!Object.hasOwn(files, bank)) throw Error('未知评测集')
 if (!['plugin', 'baseline'].includes(mode)) throw Error('未知评测模式')
@@ -100,11 +107,13 @@ for (const [id, action, input] of cases) {
       continue
     }
     const prepare = action === 'write' ? await call('understand', input) : undefined
-    const result = prepare?.questions.length
-      ? { pending: true }
-      : await call(action, { ...input, understanding: prepare?.understanding })
+    const skippedClarify = Boolean(skipClarify && prepare?.questions.length)
+    const result =
+      prepare?.questions.length && !skipClarify
+        ? { pending: true }
+        : await call(action, { ...input, understanding: prepare?.understanding })
     if (result.error) process.exitCode = 1
-    console.log(JSON.stringify({ bank, mode, id, ms: Date.now() - start, prepare, result }))
+    console.log(JSON.stringify({ bank, mode, id, ms: Date.now() - start, skippedClarify, prepare, result }))
   } catch (e) {
     console.log(JSON.stringify({ bank, mode, id, ms: Date.now() - start, error: e.message }))
     process.exitCode = 1

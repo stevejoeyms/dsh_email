@@ -84,6 +84,7 @@ export function apply(ctx) {
           'local',
           'revise',
           'extract',
+          'align',
           'learn',
           'trial',
           'tune',

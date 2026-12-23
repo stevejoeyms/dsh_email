@@ -64,6 +64,7 @@ export interface Proposal {
   note?: string
   /** 整封重新生成：默认展示新稿而不是逐字差异 */
   whole?: boolean
+  exampleIds?: string[]
 }
 
 export interface CommContext {
@@ -93,6 +94,7 @@ export interface GenSnapshot {
   purpose: string
   comm: CommContext
   answers?: ClarifyItem[]
+  exampleIds?: string[]
 }
 
 export interface ClarifyItem {
@@ -100,6 +102,39 @@ export interface ClarifyItem {
   q: string
   options: string[]
   answer?: string
+}
+
+export interface AlignOption {
+  label: string
+  isDefault?: boolean
+}
+
+export interface AlignQuestion {
+  q: string
+  options: AlignOption[]
+}
+
+export interface AlignBrief {
+  purpose: string
+  audienceAction: string
+  approach: string
+  facts: string[]
+  undecided: string[]
+}
+
+export interface AlignTurn {
+  role: 'user' | 'assistant'
+  text: string
+  questions?: AlignQuestion[]
+}
+
+export interface AlignState {
+  turns: AlignTurn[]
+  brief: AlignBrief | null
+  briefVersion: number
+  epoch: number
+  state: 'talking' | 'ready' | 'generating'
+  error?: string
 }
 
 export type Complexity = '自动' | '简单' | '复杂'
@@ -133,6 +168,9 @@ export interface Task {
   order: Order
   phase: 'understanding' | 'clarify' | 'generating' | 'ready'
   clarify?: { items: ClarifyItem[] }
+  align?: AlignState
+  issueHistory?: IssueHistoryItem[]
+  traces?: TraceRun[]
   understanding?: Understanding
   versions: Version[]
   subject: string
@@ -148,9 +186,59 @@ export interface Task {
   finalized?: { versionId: number; time: number; active: boolean }
 }
 
+export type IssueHistoryState = 'answered' | 'modified' | 'resolved' | 'kept' | 'skipped'
+
+export interface IssueHistoryItem {
+  sig: string
+  problem: string
+  quote: string
+  state: IssueHistoryState
+  versionId: number
+  updatedAt: number
+  reason?: string
+}
+
+export interface TraceStep {
+  action: string
+  scope?: string[]
+  sections?: Record<string, string>
+  methods?: string[]
+  hash?: string
+  attempts: number
+  ms?: number
+  failed?: boolean
+  at?: number
+}
+
+export interface TraceRun {
+  runId: string
+  at: number
+  action: string
+  trace: {
+    version?: string
+    methodRelease?: string
+    route?: { provider?: string; model?: string; reasoningEffort?: string }
+    count?: number
+    limit?: number
+    path?: string
+    steps: TraceStep[]
+  }
+}
+
 export interface StyleRule {
   key: string
   text: string
+}
+
+export interface StyleExample {
+  id: string
+  text: string
+  lang: Lang
+  scene: string
+  key?: string
+  enabled: boolean
+  source?: string
+  builtin?: boolean
 }
 
 export interface StyleCard {
@@ -159,6 +247,7 @@ export interface StyleCard {
   kind: 'mine' | 'preset' | 'custom'
   desc: string
   rules: StyleRule[]
+  examples?: StyleExample[]
   samples?: number
   savedAt?: number
 }

@@ -105,6 +105,13 @@ export default function ContextPanel({ task }: { task: Task }) {
     )
 
   if (!u && task.error) return <Inputs task={task} />
+  if (!u && task.align)
+    return (
+      <div className="space-y-5 px-5 py-5">
+        <Inputs task={task} />
+        {confirmed}
+      </div>
+    )
   if (!u)
     return (
       <div className="space-y-4 px-5 py-6">

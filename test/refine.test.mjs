@@ -44,7 +44,7 @@ test('AC-12 TC-08 自动与手动路径、单点重试、统一执笔', async ()
     const run = workflow(
       async (_, msg) => {
         calls.push(msg)
-        assert.match(msg.system, /未发现阻断项/)
+        assert.match(msg.system, /保留证据的适用范围，区分观察结果、推论、保证与正式授权/)
         if (msg.action === 'plan') return calls.length === 1 ? 'invalid' : '{"points":["保留范围"]}'
         assert.equal(msg.input.plans?.length, path === '复杂' ? 3 : undefined)
         return '{"subject":"","body":"本轮 UAT 未发现阻断项"}'

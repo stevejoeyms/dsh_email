@@ -1,0 +1,68 @@
+[
+  [
+    "R5a",
+    "revise",
+    {
+      "subject": "Following up on the Q1 packaging order quote",
+      "body": "Hi ContactA,\n\nI'm following up on the quote for our Q1 packaging order. We plan to select a supplier next week, so it would help to receive your quote as soon as possible.\n\nCould you let me know when you expect to send it over?\n\nBest regards,\n[Your Name]",
+      "context": "用户要求：催 ContactA 尽快把 Q1 包装订单报价发过来，并说明我们下周要选供应商；ContactA 回复一向较慢。",
+      "selected": [
+        {
+          "id": "i0",
+          "level": "suggest",
+          "quote": "Could you let me know when you expect to send it over?",
+          "problem": "结尾只询问预计发送时间，没有再次直接请求尽快发送报价；结合 ContactA 回复一向较慢，他可能只回复一个时间而不附报价，导致还需再催一轮，也弱化了下周定供应商所需的紧迫性。",
+          "fix": "改为直接请求尽快发送，并把预计时间作为延迟时的补充信息，例如：“Please send the quote as soon as possible. If you foresee any delay, let me know when you expect to send it.”",
+          "why": "用户要求催 ContactA 尽快把 Q1 包装订单报价发过来，并说明我们下周要定供应商；背景说明 ContactA 回复一向较慢。主请求应是发送报价，询问时间只宜作补充。"
+        }
+      ],
+      "extra": ""
+    }
+  ],
+  [
+    "R5b",
+    "revise",
+    {
+      "subject": "Re: v2.4 release timeline",
+      "body": "Hi DemoRecipient,\n\nThanks for your patience. We will release on Friday. The new export feature will be included, and we'll make sure all the bugs you reported are fixed.\n\nAlso, as discussed internally, we can offer up to 15% discount if needed.\n\nLet us know if you have any questions.\n\nBest,\nDemoSender",
+      "context": "收件人 DemoRecipient 此前报告过若干缺陷，其中部分尚未复现或确认是否属于本次范围；用户未说明这些问题是否全部随周五的 v2.4 发布修复。",
+      "selected": [
+        {
+          "id": "i1",
+          "level": "confirm",
+          "quote": "we'll make sure all the bugs you reported are fixed",
+          "problem": "该承诺按“收件人报告的全部问题”确定范围，未区分已复现、已确认在本次范围内或属于缺陷的问题。若清单中有无法复现、非缺陷或排不进本次版本的项目，收件人会把“全部修复”当作验收条件，形成无法兑现的无条件保证。",
+          "fix": "核对 DemoRecipient 报告的问题清单及处理状态；若均已确认且在范围内，可保留全量表述并明确修复时点；若存在未确认或范围外项目，改为仅承诺已确认、已复现且在本次范围内的缺陷，其余另行跟进。",
+          "why": "报告的问题未区分已复现、已确认在范围内或属于缺陷，全部修复会形成无法兑现的无条件保证。"
+        },
+        {
+          "id": "i2",
+          "level": "confirm",
+          "quote": "we'll make sure all the bugs you reported are fixed.",
+          "problem": "该句未说明这些修复是否包含在周五发布的 v2.4 中，还是发布后再修复。前句“We will release on Friday”和“The new export feature will be included”后以“and”并列修复承诺，读者可能理解为周五版本已修复其报告的全部缺陷，并据此安排上线或验收。",
+          "fix": "请确认后把时间归属写进同一句：若包含在周五发布，改为“all the bugs you reported will be fixed in Friday's release”；若不在该版本中，说明另行修复或跟进的时间，避免与前句的周五发布形成默认关联。",
+          "why": "前句周五发布与本句用 and 并列，读者会默认周五版本已修复其报告的全部缺陷。"
+        }
+      ],
+      "extra": ""
+    }
+  ],
+  [
+    "R5c",
+    "extract",
+    {
+      "samples": [
+        "各位好，\n\n先说结论：青枫试点按期完成，两条验收线都过了。\n\n1. 录入时间缩短约三成。\n2. 两家门店无差错。\n\n下周一起在华东扩到四家店，有异常直接在群里说。\n\n谢谢。",
+        "王经理您好，\n\n上周提出的对账差异已经查清，是导出时的日期口径不一致，不是漏单。\n\n我们会在本周三前重新发一版对账单，请您安排财务复核。\n\n感谢配合。",
+        "Hi team,\n\nQuick update: the vendor quote for the new packaging line arrived this morning.\n\nWe are reviewing it against the budget today and will share a recommendation by Thursday.\n\nThanks,\nLin",
+        "Hello Anna,\n\nThanks for sending the revised timeline. We can confirm the June 12 kickoff and will keep the weekly check-in on Tuesdays.\n\nPlease let us know if the venue changes.\n\nBest regards,\nWei",
+        "各位同事，\n\n周五的发布评审改到下午两点，会议室不变。\n\n请负责测试和运维的同事提前把风险清单发我，其他同事不用准备材料。\n\n谢谢大家。",
+        "李总，\n\n关于展会预算，目前供应商报价还在比价中，预计周四能给出三个方案。\n\n我们会在方案里标清各自的包含项和有效期，方便您拍板。\n\n此致\n敬礼",
+        "Hi Sam,\n\nWe received the sample shipment and checked the labels against the approved artwork. Everything matches, so we can proceed with production.\n\nPlease confirm the delivery window when you have a moment.\n\nBest,\nDemoSender",
+        "张姐，\n\n上周说的培训排期我这边确认好了，下周二和周四各一场，每场四十分钟。\n\n讲义我周一发给你，麻烦帮忙打印二十份。\n\n多谢。",
+        "各位，\n\n系统升级窗口定在周六凌晨一点到三点，期间只读不可提交。\n\n如果当晚有紧急订单，请提前转给值班同事手工处理。\n\n谢谢配合。",
+        "Hi Daniel,\n\nJust a short note to confirm that we have received your payment reference and the invoice will be issued tomorrow.\n\nLet me know if you need a copy sent to your finance team.\n\nKind regards,\nMia"
+      ]
+    }
+  ]
+]
